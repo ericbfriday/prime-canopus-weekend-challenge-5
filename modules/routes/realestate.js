@@ -12,7 +12,9 @@ router.use(bodyParser.urlencoded({
 // first line will connect with DB hosted on mlab, second on local machine. Note that second line requires the 'new'
 // GET POST routes as shown in realestate.service.js.
 // mongoose.connect('mongodb://USERNAME:PASSWORD@ds157614.mlab.com:57614/heroku_lxv3p541', { useMongoClient: true });
-mongoose.connect('mongodb://localhost:27017/realestate', { useMongoClient: true });
+mongoose.connect('mongodb://localhost:27017/realestate').catch(function(error){
+    console.log('mongo connection error', error.message);
+});
 
 var realEstateSchema = new mongoose.Schema({
     rent: Number,
@@ -30,6 +32,9 @@ router.get('/', function(req, res){
         // console.log('in GET logging data -> ', data);
         
         res.send(data);
+    })
+    .catch(function (error) {
+        res.sendStatus(500);
     });
 });
 
@@ -45,13 +50,13 @@ router.post('/', function(req, res){
     // console.log('logging realestate.js REQ.BODY -> ', req.body);
     var newRealEstate = realEstateModel(realEstateToAdd);
     // console.log(newRealEstate);
-    newRealEstate.save(function(error){
-        if (error){
-            // console.log(error);
-            res.sendStatus(500);
-        }else{
-            res.sendStatus(201);
-        }
+    newRealEstate.save()
+    .then(function () {
+        res.sendStatus(201);
+    })
+    .catch(function (error) {
+        // console.log(error);
+        res.sendStatus(500);
     });
 });
 
